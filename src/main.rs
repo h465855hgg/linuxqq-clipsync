@@ -45,7 +45,7 @@ struct WaylandClipboardSpec {
 }
 
 const EMPTY_HASH: u128 = 0;
-const COMMAND_TIMEOUT: Duration = Duration::from_secs(2);
+const COMMAND_TIMEOUT: Duration = Duration::from_secs(10);
 const X11_CLIPBOARD_RULES: &[(&str, X11ClipboardSpec)] = &[
     (
         "x-special/gnome-copied-files",
@@ -307,11 +307,9 @@ fn begin_sync(state: &Arc<Mutex<SyncState>>, dir: SyncDir, hash: u128) -> bool {
     }
     state.last_dir = Some(dir);
     state.last_time = now;
+    // 在写入触发对向事件前记录 hash，避免大图片写入期间回读同一份数据。
+    state.last_sync_hash = hash;
     true
-}
-
-fn finish_sync(state: &Arc<Mutex<SyncState>>, hash: u128) {
-    state.lock().unwrap().last_sync_hash = hash;
 }
 
 fn read_or_log(cmd: &str, args: &[&str], context: &str) -> Option<Vec<u8>> {
@@ -604,14 +602,12 @@ fn main() {
                 } else {
                     x_data
                 };
-                if write_or_log(
+                write_or_log(
                     "wl-copy",
                     &["-t", spec.sync_mime],
                     &write_data,
                     "写入 Wayland 剪贴板失败",
-                ) {
-                    finish_sync(&state_x2w, current_hash);
-                }
+                );
             }
 
             thread::sleep(Duration::from_secs(1));
@@ -646,8 +642,11 @@ fn main() {
         let Some(spec) = detect_wayland_clipboard_spec(&types_str) else {
             continue;
         };
-        let Some(w_data) = read_or_log("wl-paste", &["-t", spec.sync_mime], "读取 Wayland 剪贴板失败")
-        else {
+        let Some(w_data) = read_or_log(
+            "wl-paste",
+            &["-n", "-t", spec.sync_mime],
+            "读取 Wayland 剪贴板失败",
+        ) else {
             continue;
         };
         let current_hash = calc_hash(&w_data, spec.process_mode);
@@ -669,14 +668,12 @@ fn main() {
             "text/plain;charset=utf-8" | "text/plain" => "UTF8_STRING",
             other => other,
         };
-        if write_or_log(
+        write_or_log(
             "xclip",
             &["-sel", "clip", "-i", "-t", target_t],
             &write_data,
             "写入 X11 剪贴板失败",
-        ) {
-            finish_sync(&shared_state, current_hash);
-        }
+        );
     }
 
     log("ERROR", "W2X 监听意外终止，触发退出...");
