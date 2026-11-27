@@ -33,7 +33,7 @@
 - Fedora / COPR
 
     ```
-    sudo dnf copr enable walker874/linuxqq-clipsync
+    sudo dnf copr enable hrrzt/linuxqq-clipsync
     sudo dnf install linuxqq-clipsync
     ```
 
@@ -41,10 +41,10 @@
 
 仓库自带 `.copr/Makefile`，Copr 用 `make_srpm` 方式直接从 git 检出生成 SRPM（不需要预先上传 tarball）。
 
-已有项目（`walker874/linuxqq-clipsync`）直接触发一次构建：
+已有项目（`hrrzt/linuxqq-clipsync`）直接触发一次构建：
 
 ```bash
-copr-cli buildscm walker874/linuxqq-clipsync \
+copr-cli buildscm hrrzt/linuxqq-clipsync \
   --clone-url https://github.com/h465855hgg/linuxqq-clipsync \
   --commit main \
   --spec linuxqq-clipsync.spec \

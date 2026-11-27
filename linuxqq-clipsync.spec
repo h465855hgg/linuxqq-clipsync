@@ -1,6 +1,6 @@
 Name:           linuxqq-clipsync
 Version:        0.1.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Clipboard bridge between X11 and Wayland for LinuxQQ
 
 License:        MIT
@@ -41,6 +41,9 @@ install -Dpm0644 linuxqq-clipsync.service %{buildroot}%{_userunitdir}/linuxqq-cl
 %{_userunitdir}/linuxqq-clipsync.service
 
 %changelog
+* Fri Nov 27 2026 h465855hgg <3382198490@qq.com> - 0.1.0-3
+- Point the COPR instructions at hrrzt/linuxqq-clipsync
+
 * Fri Nov 27 2026 h465855hgg <3382198490@qq.com> - 0.1.0-2
 - Prefer image targets so QQ images/GIFs are no longer synced as file paths
 - Keep the X11 clipboard usable when mutter's Xwayland bridge takes ownership
